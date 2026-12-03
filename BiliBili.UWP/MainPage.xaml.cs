@@ -1,7 +1,6 @@
 ﻿using BiliBili.UWP.Controls;
 using BiliBili.UWP.Api;
 using BiliBili.UWP.Api.User;
-using BiliBili.UWP.Controls;
 using BiliBili.UWP.Helper;
 using BiliBili.UWP.Models;
 using BiliBili.UWP.Modules;
@@ -478,7 +477,7 @@ namespace BiliBili.UWP
                                 IsTextSelectionEnabled = true
                             };
                             contentDialog.Content = textBlock;
-                            contentDialog.ShowAsync();
+                            _ = contentDialog.ShowAsync();
                         }
                         break;
                     default:

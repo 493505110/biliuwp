@@ -267,7 +267,7 @@ namespace BiliBili.UWP.Pages
                 }
                 DownloadHelper2.downloadeds = valuePairs;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 await new MessageDialog("无法读取已经下载完成的视频").ShowAsync();
             }
@@ -363,7 +363,7 @@ namespace BiliBili.UWP.Pages
                 }
                 downCount.Text = downloadDisplayInfos.Count.ToString();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
             }
 
@@ -472,11 +472,11 @@ namespace BiliBili.UWP.Pages
                     var d = SqlHelper.GetDownload(data.guid);
                     await DownloadHelper2.DeleteFolder(d.aid, d.cid, d.mode);
 
-                    LoadDowning();
+                    _ = LoadDowning();
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
             }
@@ -713,7 +713,7 @@ namespace BiliBili.UWP.Pages
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
             }

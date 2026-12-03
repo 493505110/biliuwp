@@ -474,7 +474,7 @@ namespace BiliBili.UWP.Controls
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                
                 Utils.ShowMessageToast("保存失败");

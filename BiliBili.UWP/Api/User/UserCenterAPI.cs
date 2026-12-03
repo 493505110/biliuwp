@@ -92,7 +92,7 @@ namespace BiliBili.UWP.Api.User
         /// </summary>
         /// <param name="mid"></param>
         /// <returns></returns>
-        public async Task<ApiModel> UserSubmitVideosWeb(string mid,int page=1,int pagesize=30)
+        public Task<ApiModel> UserSubmitVideosWeb(string mid,int page=1,int pagesize=30)
         {
             ApiModel api = new ApiModel()
             {
@@ -101,7 +101,7 @@ namespace BiliBili.UWP.Api.User
                 parameter = $"mid={mid}&ps={pagesize}&pn={page}&keywords=&order=pubdate&platform=web&tid=0",
                 useWbi = true
             };
-            return api;
+            return Task.FromResult(api);
         }
 
         public ApiModel UserCollections(string mid, int page = 1, int pageSize = 20)

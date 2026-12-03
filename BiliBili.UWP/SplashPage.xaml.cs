@@ -74,11 +74,11 @@ namespace BiliBili.UWP
             try
             {
                 //读取已下载的文件
-                DownloadHelper2.LoadDowned();
+                _ = DownloadHelper2.LoadDowned();
                 //加载分区
-                ApiHelper.SetRegions();
+                _ = ApiHelper.SetRegions();
                 //加载直播头衔
-                LiveRoom.GetTitleItems();
+                _ = LiveRoom.GetTitleItems();
                 //ApiHelper.SetEmojis();
             }
             catch (Exception)

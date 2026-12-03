@@ -489,7 +489,7 @@ namespace BiliBili.UWP.Pages.Live
                     Utils.ShowMessageToast(m.message);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
             }
@@ -1314,7 +1314,7 @@ namespace BiliBili.UWP.Pages.Live
                         break;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
             }
         }
@@ -1329,7 +1329,7 @@ namespace BiliBili.UWP.Pages.Live
             loadPlayurling = false;
             await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
             {
-                new MessageDialog(string.IsNullOrEmpty(e.ErrorMessage) ? "无法加载直播" : "无法加载直播\r\n" + e.ErrorMessage).ShowAsync();
+                _ = new MessageDialog(string.IsNullOrEmpty(e.ErrorMessage) ? "无法加载直播" : "无法加载直播\r\n" + e.ErrorMessage).ShowAsync();
             });
 
         }

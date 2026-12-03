@@ -248,7 +248,7 @@ namespace BiliBili.UWP.Modules
                     };
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return new LoginCallbackModel()
                 {
@@ -323,7 +323,7 @@ namespace BiliBili.UWP.Modules
                     };
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return new LoginCallbackModel()
                 {
@@ -554,7 +554,7 @@ namespace BiliBili.UWP.Modules
                 };
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 return new ReturnModel()

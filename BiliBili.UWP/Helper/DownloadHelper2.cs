@@ -186,7 +186,7 @@ namespace BiliBili.UWP.Helper
                 await FileIO.WriteTextAsync(fileWrite, results);
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 await new MessageDialog(cid + "更新失败").ShowAsync();
                 //return null;
@@ -427,7 +427,7 @@ namespace BiliBili.UWP.Helper
                 var videoFolder = await avFolder.GetFolderAsync(cid);
                 await videoFolder.DeleteAsync(StorageDeleteOption.PermanentDelete);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
             }
@@ -536,7 +536,7 @@ namespace BiliBili.UWP.Helper
                 }
                 downloadeds = valuePairs;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 await new MessageDialog("无法读取已经下载完成的视频").ShowAsync();
             }

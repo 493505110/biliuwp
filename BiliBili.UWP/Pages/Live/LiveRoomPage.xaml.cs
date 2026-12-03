@@ -954,7 +954,7 @@ namespace BiliBili.UWP.Pages
 
         private void grid_Error_Tapped(object sender, TappedRoutedEventArgs e)
         {
-            LoadRoomInfo();
+            _ = LoadRoomInfo();
         }
 
         private void pivot_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1049,7 +1049,7 @@ namespace BiliBili.UWP.Pages
                         break;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
             }
 

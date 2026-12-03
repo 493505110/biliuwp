@@ -608,7 +608,7 @@ namespace BiliBili.UWP.Pages
         private void Video_Refresh_Click(object sender, RoutedEventArgs e)
         {
             pivot.SelectedIndex = 0;
-            LoadVideo();
+            _ = LoadVideo();
         }
 
         private async void btn_GoBrowser_Click(object sender, RoutedEventArgs e)

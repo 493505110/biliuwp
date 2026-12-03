@@ -75,7 +75,7 @@ namespace BiliBili.UWP.Modules
                 }
                
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return new ReturnModel<List<QualityInfo>>()
                 {
@@ -128,7 +128,7 @@ namespace BiliBili.UWP.Modules
                     };
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return new ReturnModel<List<QualityInfo>>()
                 {
@@ -429,7 +429,7 @@ namespace BiliBili.UWP.Modules
             {
                 return new ReturnModel<List<DownloadUrlInfo>> { success = false, message = PlaybackCdnPolicy.BlockedMessage };
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return new ReturnModel<List<DownloadUrlInfo>>()
                 {
@@ -559,7 +559,7 @@ namespace BiliBili.UWP.Modules
             {
                 return new ReturnModel<List<DownloadUrlInfo>> { success = false, message = PlaybackCdnPolicy.BlockedMessage };
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return new ReturnModel<List<DownloadUrlInfo>>()
                 {
@@ -640,7 +640,7 @@ namespace BiliBili.UWP.Modules
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -762,7 +762,7 @@ namespace BiliBili.UWP.Modules
             {
                 throw;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }

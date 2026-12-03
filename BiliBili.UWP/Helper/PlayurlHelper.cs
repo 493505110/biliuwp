@@ -241,7 +241,7 @@ namespace BiliBili.UWP.Helper
                     return null;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 return null;
@@ -682,7 +682,7 @@ namespace BiliBili.UWP.Helper
                     return null;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -908,7 +908,7 @@ namespace BiliBili.UWP.Helper
                 }
                 return qualities;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 return GetDefaultQualities();

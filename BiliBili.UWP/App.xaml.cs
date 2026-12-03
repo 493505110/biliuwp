@@ -312,7 +312,7 @@ namespace BiliBili.UWP
                         IsTextSelectionEnabled = true
                     };
                     contentDialog.Content = textBlock;
-                    contentDialog.ShowAsync();
+                    _ = contentDialog.ShowAsync();
                 }
 
                 Window.Current.Activate();

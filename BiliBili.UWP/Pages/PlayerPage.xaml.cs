@@ -568,7 +568,6 @@ namespace BiliBili.UWP.Pages
                     return;
                 }
 
-                buffering = false;
                 switch (sender.PlaybackState)
                 {
                     //case  MediaPlaybackState.Closed:
@@ -585,7 +584,6 @@ namespace BiliBili.UWP.Pages
 
                         break;
                     case MediaPlaybackState.Buffering:
-                        buffering = true;
                         progress.Visibility = Visibility.Visible;
                         mediaPlayer_audio?.Pause();
                         danmu?.PauseDanmaku();
@@ -5825,7 +5823,6 @@ namespace BiliBili.UWP.Pages
             await new MessageDialog("无法播放此视频 ＞﹏＜ \r\n请尝试更换清晰度或者在播放设置中打开/关闭DASH").ShowAsync();
         }
 
-        bool buffering = false;
         private void mediaElement_PointerMoved(object sender, PointerRoutedEventArgs e)
         {
             Window.Current.CoreWindow.PointerCursor = new Windows.UI.Core.CoreCursor(Windows.UI.Core.CoreCursorType.Arrow, 0);
