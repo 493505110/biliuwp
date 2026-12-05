@@ -5468,9 +5468,13 @@ namespace BiliBili.UWP.Pages
 
         private void MoreMenuFlyout_Opening(object sender, object e)
         {
+#if DEBUG
             var visibility = SettingHelper.Get_EnableScriptDanmaku()
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+#else
+            var visibility = Visibility.Collapsed;
+#endif
             menuitem_LoadScriptDanmaku.Visibility = visibility;
             menuitem_LoadDemoScriptDanmaku.Visibility = visibility;
             menuitem_ClearScriptDanmaku.Visibility = visibility;
