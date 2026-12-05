@@ -80,6 +80,10 @@ namespace BiliBili.UWP.Helper
                 {
                     config.Video.VideoDecoderMode = VideoDecoderMode.ForceFFmpegSoftwareDecoder;
                 }
+                else
+                {
+                    config.Video.VideoDecoderMode = VideoDecoderMode.Automatic;
+                }
                 config.FFmpegOptions["referer"] = referer ?? "https://www.bilibili.com";
                 config.FFmpegOptions["user_agent"] = userAgent ?? "Mozilla/5.0";
                 config.FFmpegOptions["reconnect"] = 1;
@@ -165,6 +169,26 @@ namespace BiliBili.UWP.Helper
             return queryIndex < 0
                 ? message.Trim()
                 : message.Substring(0, queryIndex + 1).Trim() + "<redacted>";
+        }
+
+        public string VideoDecoderDescription
+        {
+            get
+            {
+#if FFMPEG_INTEROP_SUPPORTED
+                var stream = videoSource?.CurrentVideoStream;
+                if (stream == null) return "未就绪";
+                switch (stream.DecoderEngine)
+                {
+                    case DecoderEngine.FFmpegD3D11HardwareDecoder: return "FFmpeg D3D11 硬件解码";
+                    case DecoderEngine.FFmpegSoftwareDecoder: return "FFmpeg 软件解码";
+                    case DecoderEngine.SystemDecoder: return "系统解码器";
+                    default: return "未知";
+                }
+#else
+                return "当前架构不支持";
+#endif
+            }
         }
 
         public MediaPlaybackItem CreateVideoPlaybackItem()

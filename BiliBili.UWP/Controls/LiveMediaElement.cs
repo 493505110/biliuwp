@@ -36,6 +36,8 @@ namespace BiliBili.UWP.Controls
         private bool opening;
         private bool playRequested;
         private bool isMuted;
+        private bool hardwareAcceleration = true;
+        private bool videoPlaybackStarted;
         private MediaElementState currentState = MediaElementState.Closed;
 
         public LiveMediaElement()
@@ -86,7 +88,27 @@ namespace BiliBili.UWP.Controls
         }
 
         public bool AutoPlay { get; set; } = true;
-        public bool HardwareAcceleration { get; set; } = true;
+        public bool HardwareAcceleration
+        {
+            get => hardwareAcceleration;
+            set
+            {
+                if (hardwareAcceleration == value) return;
+                hardwareAcceleration = value;
+                // 解码模式在建源时确定；重开当前源并保留播放/暂停意图。
+                if (opening || player?.Source != null) StartSource();
+            }
+        }
+
+        public string VideoDecoderDescription
+        {
+            get
+            {
+                if (ffmpegSource == null) return "未就绪";
+                if (!videoPlaybackStarted) return "待播放后确定";
+                return ffmpegSource.VideoDecoderDescription;
+            }
+        }
 
         public bool IsMuted
         {
@@ -139,6 +161,7 @@ namespace BiliBili.UWP.Controls
 
         private void ReleasePlayer()
         {
+            videoPlaybackStarted = false;
             if (player != null)
             {
                 var oldPlayer = player;
@@ -205,7 +228,10 @@ namespace BiliBili.UWP.Controls
                             {
                                 case MediaPlaybackState.Opening: SetState(MediaElementState.Opening); break;
                                 case MediaPlaybackState.Buffering: SetState(MediaElementState.Buffering); break;
-                                case MediaPlaybackState.Playing: SetState(MediaElementState.Playing); break;
+                                case MediaPlaybackState.Playing:
+                                    videoPlaybackStarted = true;
+                                    SetState(MediaElementState.Playing);
+                                    break;
                                 case MediaPlaybackState.Paused: SetState(MediaElementState.Paused); break;
                             }
                         });

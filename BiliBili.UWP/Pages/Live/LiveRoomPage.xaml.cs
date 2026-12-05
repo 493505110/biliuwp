@@ -738,8 +738,6 @@ namespace BiliBili.UWP.Pages
                     return;
                 }
 
-                //mediaElement.HardwareAcceleration
-                mediaElement.HardwareAcceleration = SettingHelper.Get_ForceVideo();
                 pr_Load.Visibility = Visibility.Visible;
                 string cid = _roomid;
                 int requestedRoomId = Convert.ToInt32(cid);
@@ -1616,7 +1614,8 @@ namespace BiliBili.UWP.Pages
 
             sw_QZHP.IsOn = SettingHelper.Get_QZHP();
             sw_ForceAudio.IsOn = SettingHelper.Get_ForceAudio();
-            sw_ForceVideo.IsOn = SettingHelper.Get_ForceVideo();
+            mediaElement.HardwareAcceleration = SettingHelper.Get_Forcelive();
+            sw_ForceVideo.IsOn = mediaElement.HardwareAcceleration;
 
             danmu.DanmakuStyle = (DanmakuBorderStyle)SettingHelper.Get_DMStyle();
             settingloading = false;
@@ -1743,8 +1742,12 @@ namespace BiliBili.UWP.Pages
 
         private void sw_ForceVideo_Toggled(object sender, RoutedEventArgs e)
         {
-            SettingHelper.Set_ForceVideo(sw_ForceVideo.IsOn);
-            btn_Refresh_Click(sender, e);
+            if (settingloading)
+            {
+                return;
+            }
+            mediaElement.HardwareAcceleration = sw_ForceVideo.IsOn;
+            SettingHelper.Set_Forcelive(sw_ForceVideo.IsOn);
         }
 
         private async void btn_Pin_Click(object sender, RoutedEventArgs e)
@@ -1905,7 +1908,7 @@ namespace BiliBili.UWP.Pages
                     w = mediaElement.VideoWidth;
                     h = mediaElement.VideoHeight;
                     Debug_Data.Visibility = Visibility.Visible;
-                    txt_VideoData.Text = $"地址:{mediaElement.Source}\r\n硬件加速:{mediaElement.HardwareAcceleration}\r\n分辨率:{ w}*{ h}\r\n当前清晰度:{nowQn}";
+                    txt_VideoData.Text = $"地址:{mediaElement.Source}\r\n硬件加速设置:{mediaElement.HardwareAcceleration}\r\n实际解码器:{mediaElement.VideoDecoderDescription}\r\n分辨率:{ w}*{ h}\r\n当前清晰度:{nowQn}";
                 }
                 else
                 {

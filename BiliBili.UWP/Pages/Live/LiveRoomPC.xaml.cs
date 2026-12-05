@@ -1642,7 +1642,7 @@ namespace BiliBili.UWP.Pages.Live
                     w = media.VideoWidth;
                     h = media.VideoHeight;
                     Debug_Data.Visibility = Visibility.Visible;
-                    txt_VideoData.Text = $"地址:\r\n{media.Source}\r\n硬件加速:{media.HardwareAcceleration}\r\n分辨率:{w}*{h}\r\n当前清晰度:{(cb_quality.SelectedItem as quality_description_item).desc}({(cb_quality.SelectedItem as quality_description_item).qn})";
+                    txt_VideoData.Text = $"地址:\r\n{media.Source}\r\n硬件加速设置:{media.HardwareAcceleration}\r\n实际解码器:{media.VideoDecoderDescription}\r\n分辨率:{w}*{h}\r\n当前清晰度:{(cb_quality.SelectedItem as quality_description_item).desc}({(cb_quality.SelectedItem as quality_description_item).qn})";
                 }
                 else
                 {
