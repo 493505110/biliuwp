@@ -136,7 +136,7 @@
                                     <HyperlinkButton x:Name="btn_InteractiveDanmakuTypes" Content="全部" Click="InteractiveDanmakuTypes_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0 4" Margin="10 0"></HyperlinkButton>
                                 </Grid>
                                 <Grid Margin="0 10 0 0">
-                                    <TextBlock Foreground="White" VerticalAlignment="Center" ToolTipService.ToolTip="弹幕文字显示异常时可开启；开启后使用旧版渲染方式，可能增加资源占用">弹幕渲染兼容模式</TextBlock>
+                                    <TextBlock Foreground="White" VerticalAlignment="Center">弹幕渲染兼容模式</TextBlock>
                                     <ToggleSwitch x:Name="sw_DanmakuRenderCompatibilityMode" Foreground="White" Toggled="sw_DanmakuRenderCompatibilityMode_Toggled" HorizontalAlignment="Right" MinWidth="0" Width="68" Margin="10 0"></ToggleSwitch>
                                 </Grid>
                                 <Grid Margin="0 10 0 0">
@@ -166,7 +166,7 @@
                                 </StackPanel>
                                 <StackPanel Margin="0 10 0 0">
                                     <Grid >
-                                        <TextBlock Foreground="White" VerticalAlignment="Center" ToolTipService.ToolTip="按原版密度与速度限制滚动弹幕；不裁剪代码弹幕列表">滚动弹幕密度(0为不限制)</TextBlock>
+                                        <TextBlock Foreground="White" VerticalAlignment="Center">滚动弹幕密度(0为不限制)</TextBlock>
                                         <TextBlock  VerticalAlignment="Center" Foreground="White" HorizontalAlignment="Right" Margin="10 0" Text="{Binding Value, ElementName=slider_Num}"></TextBlock>
                                     </Grid>
                                     <Slider x:Name="slider_Num" ValueChanged="slider_Num_ValueChanged" Width="300" HorizontalAlignment="Left"  Maximum="100" />
@@ -223,7 +223,7 @@
                                  <TextBlock Foreground="White"><Run>视频源:</Run><Run x:Name="txt_site"></Run></TextBlock>
                                  <TextBlock Foreground="White" TextWrapping="Wrap" IsTextSelectionEnabled="True" Margin="0 8 0 0"><Run>视频Host</Run><LineBreak /><Run x:Name="txt_VideoHost" Text="—" /></TextBlock>
                                  <TextBlock Foreground="White" TextWrapping="Wrap" IsTextSelectionEnabled="True"><Run>音频Host</Run><LineBreak /><Run x:Name="txt_AudioHost" Text="—" /><LineBreak /></TextBlock>
-                                 <Grid Margin="0 4 0 0" ToolTipService.ToolTip="显示当前播放位置所在视频分段的平均码率估算值，包含容器开销，不是下载速度或逐帧瞬时码率；曲线每秒采样，保留最近 60 次，纵轴自动缩放。">
+                                 <Grid Margin="0 4 0 0">
                                      <Grid.ColumnDefinitions>
                                          <ColumnDefinition Width="92" />
                                          <ColumnDefinition Width="*" />
@@ -237,7 +237,7 @@
                                      </Viewbox>
                                      <TextBlock x:Name="txt_VideoBitrate" Grid.Column="2" Foreground="White" TextAlignment="Right" VerticalAlignment="Center" Text="—" />
                                  </Grid>
-                                 <Grid ToolTipService.ToolTip="当前播放位置所在音频分段的平均码率估算值，包含容器开销；暂停或停止下载不会将它清零，曲线每秒采样，保留最近 60 次。">
+                                 <Grid>
                                      <Grid.ColumnDefinitions>
                                          <ColumnDefinition Width="92" />
                                          <ColumnDefinition Width="*" />
@@ -251,7 +251,7 @@
                                      </Viewbox>
                                      <TextBlock x:Name="txt_AudioBitrate" Grid.Column="2" Foreground="White" TextAlignment="Right" VerticalAlignment="Center" Text="—" />
                                  </Grid>
-                                 <Grid ToolTipService.ToolTip="每次采样期间音视频已完成请求的合计下载量，包含失败请求已接收部分；1 KB = 1024 字节。无下载时归零，曲线保留最近 60 次采样，纵轴自动缩放。">
+                                 <Grid>
                                      <Grid.ColumnDefinitions>
                                          <ColumnDefinition Width="92" />
                                          <ColumnDefinition Width="*" />

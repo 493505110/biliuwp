@@ -17,6 +17,7 @@ namespace BiliBili.UWP.Helper
             "不要把视频主题本身、普通口播、片头片尾、节目赞助鸣谢或无推广性质的内容误判为广告。" +
             "请只返回 JSON，不要返回 Markdown 或解释文字。格式必须是：" +
             "{\"ads\":[{\"start_time\":0,\"end_time\":0,\"product_name\":\"\",\"ad_content\":\"\"}],\"msg\":\"\"}。" +
+            "除了 JSON 外，不得返回其他内容。" +
             "时间单位为秒，start_time 必须小于 end_time；没有广告时 ads 返回空数组。";
 
         public static async Task<ReturnModel<BiliJumpAiResult>> RecognizeAsync(
@@ -37,7 +38,7 @@ namespace BiliBili.UWP.Helper
             if (!Uri.TryCreate(apiUrl, UriKind.Absolute, out var endpoint)
                 || (endpoint.Scheme != Uri.UriSchemeHttp && endpoint.Scheme != Uri.UriSchemeHttps))
             {
-                return Failure("AI API 地址必须是 HTTP 或 HTTPS 地址");
+                return Failure("API 地址必须是 HTTP 或 HTTPS 地址");
             }
             var model = SettingHelper.Get_BiliJumpAiModel();
             string cacheKey = null;
@@ -58,17 +59,17 @@ namespace BiliBili.UWP.Helper
                         if (waited.IsHit)
                         {
                             waited.Result.ads = BiliJumpAiParser.NormalizeSegments(waited.Result.ads, duration);
-                            return Success(waited.Result, "已使用远程 AI 识别缓存");
+                            return Success(waited.Result, "已使用公共缓存");
                         }
 
                         if (waited.IsPending)
                         {
-                            return Failure("其他设备正在识别该视频，请稍后重试");
+                            return Failure("其他用户正在识别该视频，请稍后重试");
                         }
 
                         if (!waited.Available)
                         {
-                            return Failure("远程缓存暂时不可用，请稍后重试");
+                            return Failure("公共缓存暂时不可用，请稍后重试");
                         }
 
                         claim = await BiliJumpAiCacheService.ClaimAsync(
@@ -78,7 +79,7 @@ namespace BiliBili.UWP.Helper
                     if (claim.IsHit)
                     {
                         claim.Result.ads = BiliJumpAiParser.NormalizeSegments(claim.Result.ads, duration);
-                        return Success(claim.Result, "已使用远程 AI 识别缓存");
+                        return Success(claim.Result, "已使用公共缓存");
                     }
 
                     if (claim.IsLeader)
@@ -88,21 +89,21 @@ namespace BiliBili.UWP.Helper
                     }
                     else if (claim.Available && !claim.IsLeader && !claim.IsHit)
                     {
-                        return Failure("远程缓存暂时无法申请识别任务");
+                        return Failure("公共缓存暂时无法申请识别任务");
                     }
                     else if (cacheLeaseWasPending)
                     {
-                        return Failure("远程缓存暂时无法确认识别状态，请稍后重试");
+                        return Failure("公共缓存暂时无法确认识别状态，请稍后重试");
                     }
                 }
 
                 if (string.IsNullOrWhiteSpace(apiKey))
                 {
-                    return Failure("请先在设置中填写 AI API 密钥");
+                    return Failure("请先在设置中填写 API 密钥");
                 }
                 if (string.IsNullOrWhiteSpace(model))
                 {
-                    return Failure("请先在设置中填写 AI 模型名称");
+                    return Failure("请先在设置中填写模型名称");
                 }
 
                 subtitleInfo = subtitleInfo ?? await PlayurlHelper.GetHasSubTitle(aid, cid);
@@ -165,7 +166,7 @@ namespace BiliBili.UWP.Helper
                     if (!cacheSaved && saved.Available)
                     {
                         LogHelper.WriteLog(
-                            "远程 AI 缓存提交失败：" + (saved.Message ?? saved.Status),
+                            "公共缓存提交失败：" + (saved.Message ?? saved.Status),
                             LogType.ERROR);
                     }
                 }
@@ -174,7 +175,7 @@ namespace BiliBili.UWP.Helper
             }
             catch (Exception ex)
             {
-                LogHelper.WriteLog("BiliJump AI 识别失败", LogType.ERROR, ex);
+                LogHelper.WriteLog("AI 识别失败", LogType.ERROR, ex);
                 return Failure("AI 识别失败：" + ex.Message);
             }
             finally

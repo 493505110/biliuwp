@@ -7,7 +7,7 @@ namespace BiliBili.UWP.Modules.Playback
 {
     public static class PlaybackCdnPolicy
     {
-        public const string BlockedMessage = "没有符合 CDN 策略的播放或下载地址，已屏蔽 PCDN/MCDN。可在播放设置中关闭屏蔽后重试。";
+        public const string BlockedMessage = "没有符合 CDN 策略的播放或下载地址，已屏蔽 PCDN/MCDN 节点。请在播放设置中关闭屏蔽后重试。";
 
         private static readonly string[] PcdnDomains =
         {

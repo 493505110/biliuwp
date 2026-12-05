@@ -43,7 +43,7 @@ namespace BiliBili.UWP.Helper
             {
                 Available = false,
                 Status = "unavailable",
-                Message = message ?? "远程缓存不可用"
+                Message = message ?? "公共缓存不可用"
             };
         }
     }
@@ -123,7 +123,7 @@ namespace BiliBili.UWP.Helper
         {
             if (!TryGetEndpoint(out var endpoint))
             {
-                return BiliJumpAiCacheResponse.Unavailable("远程缓存未配置");
+                return BiliJumpAiCacheResponse.Unavailable("公共缓存未配置");
             }
 
             try
@@ -136,7 +136,7 @@ namespace BiliBili.UWP.Helper
                 var completed = await Task.WhenAny(request, Task.Delay(RequestTimeoutMilliseconds));
                 if (completed != request)
                 {
-                    return BiliJumpAiCacheResponse.Unavailable("远程缓存请求超时");
+                    return BiliJumpAiCacheResponse.Unavailable("公共缓存请求超时");
                 }
 
                 var response = await request;
@@ -148,14 +148,14 @@ namespace BiliBili.UWP.Helper
                 var json = response.GetJObject();
                 if (json == null)
                 {
-                    return BiliJumpAiCacheResponse.Unavailable("远程缓存返回内容无效");
+                    return BiliJumpAiCacheResponse.Unavailable("公共缓存返回内容无效");
                 }
 
                 return FromJson(json);
             }
             catch (Exception ex)
             {
-                LogHelper.WriteLog("远程 AI 缓存请求失败", LogType.ERROR, ex);
+                LogHelper.WriteLog("公共缓存请求失败", LogType.ERROR, ex);
                 return BiliJumpAiCacheResponse.Unavailable(ex.Message);
             }
         }
@@ -172,7 +172,7 @@ namespace BiliBili.UWP.Helper
                 }
                 catch (Exception ex)
                 {
-                    LogHelper.WriteLog("远程 AI 缓存结果解析失败", LogType.ERROR, ex);
+                    LogHelper.WriteLog("公共缓存结果解析失败", LogType.ERROR, ex);
                 }
             }
 

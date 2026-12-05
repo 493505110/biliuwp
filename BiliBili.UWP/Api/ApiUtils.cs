@@ -76,7 +76,7 @@ namespace BiliBili.UWP.Api
                 if (signedParameter == null)
                 {
                     LogHelper.WriteLog("Wbi 签名失败，跳过请求", LogType.ERROR);
-                    return new HttpResults() { status = false, message = "Wbi 签名获取失败" };
+                    return new HttpResults() { status = false, message = "Wbi 签名获取失败，请尝试重新登录账号" };
                 }
                 api.parameter = signedParameter;
                 var response = await Send(api);
