@@ -309,6 +309,7 @@ namespace BiliBili.UWP.Pages
         private void DisposeMediaPlayer(bool releaseSystemMediaControls)
         {
             ReleasePlaybackNetworkMonitor();
+            ffmpegDashSource?.CancelPendingReads();
             var player = mediaPlayer;
             mediaPlayer = null;
             DisposeAuxiliaryMediaPlayer();
@@ -2342,6 +2343,7 @@ namespace BiliBili.UWP.Pages
         private void ClearPlaybackSource()
         {
             ReleasePlaybackNetworkMonitor();
+            ffmpegDashSource?.CancelPendingReads();
             try
             {
                 if (mediaPlayer != null)
@@ -2717,6 +2719,7 @@ namespace BiliBili.UWP.Pages
                 ReleasePlaybackNetworkMonitor();
                 if (ffmpegOwnershipTransferred)
                 {
+                    ffmpegDashSource?.CancelPendingReads();
                     try
                     {
                         if (mediaPlayer != null)
@@ -2750,7 +2753,6 @@ namespace BiliBili.UWP.Pages
             var danmakuCancellationToken = BeginDanmakuLoading();
             pendingPlaybackRequest = requestId;
             pendingPlaybackRestoreState = startFromBeginning ? PlaybackRestoreState.ForContentChange() : null;
-            DisposeAuxiliaryMediaPlayer();
             mediaPlayer?.Pause();
             ClearPlaybackSource();
             ClearBasDanmaku();

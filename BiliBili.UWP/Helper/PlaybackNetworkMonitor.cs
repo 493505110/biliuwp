@@ -26,7 +26,7 @@ namespace BiliBili.UWP.Helper
         private DashSegmentBitrateIndex videoIndex;
         private DashSegmentBitrateIndex audioIndex;
         public PlaybackNetworkStatistics Statistics { get; }
-        public bool SupportsNetworkActivity => source != null;
+        public bool SupportsNetworkActivity { get; }
         public bool HasSeparateAudio { get; }
         public bool IsDash { get; }
         public bool IsLoadingSegmentIndexes { get { lock (sync) return loadingIndexes; } }
@@ -58,7 +58,7 @@ namespace BiliBili.UWP.Helper
             audioUrl = result.audioUrl;
             videoIndexRange = result.videoIndexRange;
             audioIndexRange = result.audioIndexRange;
-            Statistics = new PlaybackNetworkStatistics(
+            Statistics = result.ffmpegDashSource?.NetworkStatistics ?? new PlaybackNetworkStatistics(
                 result.videoUrl ?? result.url ?? (result.urls?.Count > 0 ? result.urls[0] : null), result.audioUrl);
             if (result.usePlayMode == UsePlayMode.Dash)
             {
@@ -69,6 +69,7 @@ namespace BiliBili.UWP.Helper
                     source.DownloadFailed += DownloadFailed;
                 }
             }
+            SupportsNetworkActivity = source != null || result.ffmpegDashSource?.NetworkStatistics != null;
         }
 
         private async Task LoadSegmentIndexesAsync(CancellationToken cancellationToken)

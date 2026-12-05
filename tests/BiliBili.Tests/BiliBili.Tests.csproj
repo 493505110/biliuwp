@@ -60,6 +60,8 @@
              Link="Production\PlaybackPosition.cs" />
     <Compile Include="..\..\BiliBili.UWP\Modules\Playback\PlaybackNetworkStatistics.cs"
              Link="Production\PlaybackNetworkStatistics.cs" />
+    <Compile Include="..\..\BiliBili.UWP\Modules\Playback\PlaybackHttpStream.cs"
+             Link="Production\PlaybackHttpStream.cs" />
     <Compile Include="..\..\BiliBili.UWP\Modules\Playback\DashSegmentBitrateIndex.cs"
              Link="Production\DashSegmentBitrateIndex.cs" />
     <Compile Include="..\..\BiliBili.UWP\Modules\Playback\DashStreamSelector.cs"

@@ -452,6 +452,7 @@
     <Compile Include="Helper\PlayurlHelper.cs" />
     <Compile Include="Helper\PlaybackNetworkMonitor.cs" />
     <Compile Include="Modules\Playback\PlaybackNetworkStatistics.cs" />
+    <Compile Include="Modules\Playback\PlaybackHttpStream.cs" />
     <Compile Include="Modules\Playback\DashSegmentBitrateIndex.cs" />
     <Compile Include="Helper\SettingHelper.cs" />
     <Compile Include="Helper\SqlHelper.cs" />

@@ -3,18 +3,31 @@ using FFmpegInteropX;
 #endif
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using BiliBili.UWP.Modules.Playback;
 using Windows.Media.Playback;
 
 namespace BiliBili.UWP.Helper
 {
     public sealed class FFmpegDashSource : IDisposable
     {
+        public PlaybackNetworkStatistics NetworkStatistics { get; }
+
 #if FFMPEG_INTEROP_SUPPORTED
         private static readonly SemaphoreSlim createLock = new SemaphoreSlim(1, 1);
+        private static readonly HttpClient streamClient = new HttpClient(new HttpClientHandler
+        {
+            AutomaticDecompression = DecompressionMethods.None,
+            UseCookies = false
+        }) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
         private FFmpegMediaSource videoSource;
         private FFmpegMediaSource audioSource;
+        private PlaybackHttpStream videoInput;
+        private PlaybackHttpStream audioInput;
 
         private sealed class FFmpegLogProvider : ILogProvider
         {
@@ -40,10 +53,15 @@ namespace BiliBili.UWP.Helper
             }
         }
 
-        private FFmpegDashSource(FFmpegMediaSource videoSource, FFmpegMediaSource audioSource)
+        private FFmpegDashSource(FFmpegMediaSource videoSource, FFmpegMediaSource audioSource,
+            PlaybackHttpStream videoInput, PlaybackHttpStream audioInput, PlaybackNetworkStatistics statistics)
         {
             this.videoSource = videoSource;
             this.audioSource = audioSource;
+            this.videoInput = videoInput;
+            this.audioInput = audioInput;
+            // 不把仅一个音视频源的下载量当作总活动量。
+            NetworkStatistics = videoInput != null && (audioSource == null || audioInput != null) ? statistics : null;
         }
 #endif
 
@@ -69,6 +87,9 @@ namespace BiliBili.UWP.Helper
             bool logProviderSet = false;
             FFmpegMediaSource createdVideoSource = null;
             FFmpegMediaSource createdAudioSource = null;
+            PlaybackHttpStream createdVideoInput = null;
+            PlaybackHttpStream createdAudioInput = null;
+            var statistics = isLive ? null : new PlaybackNetworkStatistics(videoUrl, audioUrl);
             string stage = "初始化播放源";
             // FFmpegInteropX 日志设置为进程级全局状态,并发创建会互相摘掉对方的日志提供器,
             // 用锁串行化"日志设置+源创建",确保原生日志可追溯
@@ -101,22 +122,62 @@ namespace BiliBili.UWP.Helper
                 FFmpegInteropLogging.SetLogProvider(logProvider);
                 logProviderSet = true;
                 stage = isLive ? "打开直播源" : "打开视频源";
-                createdVideoSource = await FFmpegMediaSource.CreateFromUriAsync(videoUrl, config);
+                if (!isLive)
+                    createdVideoInput = await OpenNetworkInputAsync(videoUrl, referer, userAgent, statistics, false);
+                if (createdVideoInput != null)
+                {
+                    try
+                    {
+                        createdVideoSource = await FFmpegMediaSource.CreateFromStreamAsync(createdVideoInput.AsRandomAccessStream(), config);
+                    }
+                    catch (Exception)
+                    {
+                        // 自定义输入探测失败时保留原生拉流的格式兼容性。
+                        createdVideoInput.Dispose();
+                        createdVideoInput = null;
+                    }
+                }
+                if (createdVideoSource == null)
+                {
+                    createdVideoInput?.Dispose();
+                    createdVideoInput = null;
+                    createdVideoSource = await FFmpegMediaSource.CreateFromUriAsync(videoUrl, config);
+                }
                 if (createdVideoSource == null)
                 {
                     throw new InvalidOperationException("无法创建视频播放源");
                 }
                 if (!withAudio)
                 {
-                    return new FFmpegDashSource(createdVideoSource, null);
+                    return new FFmpegDashSource(createdVideoSource, null, createdVideoInput, null, statistics);
                 }
                 stage = "打开音频源";
-                createdAudioSource = await FFmpegMediaSource.CreateFromUriAsync(audioUrl, config);
+                if (!isLive)
+                    createdAudioInput = await OpenNetworkInputAsync(audioUrl, referer, userAgent, statistics, true);
+                if (createdAudioInput != null)
+                {
+                    try
+                    {
+                        createdAudioSource = await FFmpegMediaSource.CreateFromStreamAsync(createdAudioInput.AsRandomAccessStream(), config);
+                    }
+                    catch (Exception)
+                    {
+                        createdAudioInput.Dispose();
+                        createdAudioInput = null;
+                    }
+                }
+                if (createdAudioSource == null)
+                {
+                    createdAudioInput?.Dispose();
+                    createdAudioInput = null;
+                    createdAudioSource = await FFmpegMediaSource.CreateFromUriAsync(audioUrl, config);
+                }
                 if (createdAudioSource == null)
                 {
                     throw new InvalidOperationException("无法创建音频播放源");
                 }
-                return new FFmpegDashSource(createdVideoSource, createdAudioSource);
+                return new FFmpegDashSource(createdVideoSource, createdAudioSource,
+                    createdVideoInput, createdAudioInput, statistics);
             }
             catch (Exception ex)
             {
@@ -129,8 +190,7 @@ namespace BiliBili.UWP.Helper
                     "FFmpeg 播放源原生日志（" + stage + "，HRESULT=0x" + ex.HResult.ToString("X8") + "）: " +
                     (string.IsNullOrWhiteSpace(nativeLog) ? "<empty>" : nativeLog),
                     LogType.ERROR);
-                createdAudioSource?.Dispose();
-                createdVideoSource?.Dispose();
+                DisposeSources(createdVideoSource, createdAudioSource, createdVideoInput, createdAudioInput);
                 throw new SourceException(stage + "失败（HRESULT=0x" + ex.HResult.ToString("X8") + "）\r\n"
                     + RedactQueryString(ex.Message) + (string.IsNullOrWhiteSpace(nativeLog) ? string.Empty : "\r\n" + nativeLog), ex);
             }
@@ -148,6 +208,52 @@ namespace BiliBili.UWP.Helper
         }
 
 #if FFMPEG_INTEROP_SUPPORTED
+        private static async Task<PlaybackHttpStream> OpenNetworkInputAsync(string url, string referer,
+            string userAgent, PlaybackNetworkStatistics statistics, bool isAudio)
+        {
+            var path = new Uri(url).AbsolutePath;
+            if (path.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase)
+                || path.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase)
+                || path.EndsWith(".mpd", StringComparison.OrdinalIgnoreCase)) return null;
+
+            PlaybackHttpStream input = null;
+            try
+            {
+                input = await PlaybackHttpStream.OpenAsync(streamClient, url,
+                    referer ?? "https://www.bilibili.com", userAgent ?? "Mozilla/5.0",
+                    (responseUrl, bytes) => statistics.RecordDownload(isAudio, responseUrl, bytes));
+                var contentType = input.ContentType ?? string.Empty;
+                if (contentType.IndexOf("mpegurl", StringComparison.OrdinalIgnoreCase) < 0
+                    && contentType.IndexOf("dash+xml", StringComparison.OrdinalIgnoreCase) < 0)
+                    return input;
+            }
+            catch (Exception ex) when (ex is NotSupportedException || ex is InvalidDataException
+                || ex is IOException || ex is HttpRequestException || ex is OperationCanceledException)
+            {
+                // 无法可靠定位的源继续走原生 HTTP；统计不可用不应阻止播放。
+            }
+            input?.Dispose();
+            return null;
+        }
+
+        private static void DisposeSources(FFmpegMediaSource video, FFmpegMediaSource audio,
+            PlaybackHttpStream videoStream, PlaybackHttpStream audioStream)
+        {
+            // 原生 Close 会等待读取线程，先取消托管 HTTP，避免等待网络超时。
+            videoStream?.CancelPendingReads();
+            audioStream?.CancelPendingReads();
+            try
+            {
+                try { audio?.Dispose(); }
+                finally { video?.Dispose(); }
+            }
+            finally
+            {
+                try { audioStream?.Dispose(); }
+                finally { videoStream?.Dispose(); }
+            }
+        }
+
         private static bool IsHttpUrl(string value)
         {
             return Uri.TryCreate(value, UriKind.Absolute, out var uri)
@@ -209,21 +315,26 @@ namespace BiliBili.UWP.Helper
 #endif
         }
 
+        public void CancelPendingReads()
+        {
+#if FFMPEG_INTEROP_SUPPORTED
+            videoInput?.CancelPendingReads();
+            audioInput?.CancelPendingReads();
+#endif
+        }
+
         public void Dispose()
         {
 #if FFMPEG_INTEROP_SUPPORTED
             var oldVideoSource = videoSource;
             var oldAudioSource = audioSource;
+            var oldVideoInput = videoInput;
+            var oldAudioInput = audioInput;
             videoSource = null;
             audioSource = null;
-            try
-            {
-                oldAudioSource?.Dispose();
-            }
-            finally
-            {
-                oldVideoSource?.Dispose();
-            }
+            videoInput = null;
+            audioInput = null;
+            DisposeSources(oldVideoSource, oldAudioSource, oldVideoInput, oldAudioInput);
 #endif
         }
     }

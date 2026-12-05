@@ -394,10 +394,14 @@ namespace BiliBili.Tests
                 StringComparison.Ordinal);
 
             Assert.IsTrue(decoderModeIndex >= 0, "FFmpeg DASH must explicitly force software video decoding");
-            Assert.IsTrue(videoSourceIndex > decoderModeIndex, "The selected video URL must be opened directly by FFmpeg");
-            Assert.IsTrue(audioSourceIndex > videoSourceIndex, "The selected audio URL must be opened directly by FFmpeg");
-            Assert.IsFalse(ffmpegFactory.Contains("CreateFromStreamAsync"),
-                "An in-memory MPD cannot propagate CDN headers to DASH child requests");
+            Assert.IsTrue(videoSourceIndex > decoderModeIndex, "无法统计的源必须保留原生 URI 回退");
+            Assert.IsTrue(audioSourceIndex > videoSourceIndex, "音频源必须保留原生 URI 回退");
+            StringAssert.Contains(ffmpegFactory, "CreateFromStreamAsync(createdVideoInput.AsRandomAccessStream(), config)");
+            StringAssert.Contains(ffmpegFactory, "CreateFromStreamAsync(createdAudioInput.AsRandomAccessStream(), config)");
+            StringAssert.Contains(ffmpegFactory, "PlaybackHttpStream.OpenAsync");
+            StringAssert.Contains(ffmpegFactory, "statistics.RecordDownload(isAudio, responseUrl, bytes)");
+            Assert.IsFalse(ffmpegFactory.Contains("DashMpdBuilder"),
+                "自定义流必须读取实际音视频资源，不能用内存 MPD 丢失子请求头");
             StringAssert.Contains(ffmpegFactory, "config.FFmpegOptions[\"referer\"]");
             StringAssert.Contains(ffmpegFactory, "config.FFmpegOptions[\"user_agent\"]");
 
@@ -492,6 +496,7 @@ namespace BiliBili.Tests
                 "private void ClearPlaybackSource()",
                 "private bool IsPlaybackRequestCurrent");
             var clearPlayerIndex = cleanup.IndexOf("mediaPlayer.Source = null;", StringComparison.Ordinal);
+            var cancelReadIndex = cleanup.IndexOf("ffmpegDashSource?.CancelPendingReads();", StringComparison.Ordinal);
             var disposeAudioIndex = cleanup.IndexOf("DisposeAuxiliaryMediaPlayer();", StringComparison.Ordinal);
             var releaseIndex = cleanup.IndexOf("ReleaseFFmpegDashSource();", StringComparison.Ordinal);
             var tryIndex = cleanup.IndexOf("try", StringComparison.Ordinal);
@@ -504,6 +509,8 @@ namespace BiliBili.Tests
                 tryIndex >= 0 && clearPlayerIndex > tryIndex && finallyIndex > clearPlayerIndex && releaseIndex > finallyIndex,
                 "即使清空 MediaPlayer.Source 失败，也必须在 finally 中释放 FFmpeg 源");
             Assert.IsTrue(releaseIndex > clearPlayerIndex, "必须先清空 MediaPlayer.Source，再释放 FFmpeg 源");
+            Assert.IsTrue(cancelReadIndex >= 0 && cancelReadIndex < clearPlayerIndex,
+                "清空 Source 前必须取消托管 HTTP，避免原生 Close 等待读取线程");
             Assert.IsTrue(disposeAudioIndex > clearPlayerIndex && releaseIndex > disposeAudioIndex,
                 "The auxiliary audio player must be cleared before disposing its FFmpeg source");
             Assert.IsTrue(copyIndex >= 0 && clearOwnerIndex > copyIndex && disposeIndex > clearOwnerIndex,
@@ -514,9 +521,12 @@ namespace BiliBili.Tests
                 "private void DisposeMediaPlayer",
                 "private void ResetMediaPlayer");
             var disposePlayerSourceIndex = disposePlayer.IndexOf("player.Source = null;", StringComparison.Ordinal);
+            var cancelDisposeReadIndex = disposePlayer.IndexOf("ffmpegDashSource?.CancelPendingReads();", StringComparison.Ordinal);
             var disposeFfmpegIndex = disposePlayer.IndexOf("ReleaseFFmpegDashSource();", StringComparison.Ordinal);
             Assert.IsTrue(disposeFfmpegIndex > disposePlayerSourceIndex,
                 "销毁播放器时必须在清空 MediaPlayer.Source 后释放 FFmpeg 源");
+            Assert.IsTrue(cancelDisposeReadIndex >= 0 && cancelDisposeReadIndex < disposePlayerSourceIndex,
+                "销毁播放器前必须取消托管 HTTP");
 
             var disposeAudioPlayer = ReadMethod(
                 "BiliBili.UWP/Pages/PlayerPage.xaml.cs",
